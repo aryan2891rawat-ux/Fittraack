@@ -102,7 +102,6 @@ const css = `
     border-radius:12px;border:1.5px solid;
   }
 
-  /* Landing page styles */
   .landing-hero{
     min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
     padding:40px 20px;text-align:center;position:relative;overflow:hidden;
@@ -176,27 +175,39 @@ function useTypewriter(text, speed = 10) {
   return { out, done };
 }
 
-// ─── Gemini API helper ────────────────────────────────────────────────────────
-async function callGemini(prompt) {
-  const apiKey = process.env.REACT_APP_GEMINI_KEY;
-  if (!apiKey) throw new Error("REACT_APP_GEMINI_KEY not set");
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { temperature: 0.7, maxOutputTokens: 1200 },
-      }),
-    }
-  );
+// ─── Groq API helper ──────────────────────────────────────────────────────────
+async function callGroq(prompt, systemPrompt = "") {
+  const apiKey = process.env.REACT_APP_GROQ_KEY;
+  if (!apiKey) throw new Error("REACT_APP_GROQ_KEY is not set. Add it to your Netlify environment variables.");
+
+  const messages = [];
+  if (systemPrompt) messages.push({ role: "system", content: systemPrompt });
+  messages.push({ role: "user", content: prompt });
+
+  const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: "llama-3.1-8b-instant",
+      messages,
+      temperature: 0.7,
+      max_tokens: 1200,
+    }),
+  });
+
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err?.error?.message || `HTTP ${res.status}`);
+    const msg = err?.error?.message || `HTTP ${res.status}`;
+    if (res.status === 429) throw new Error("Rate limit reached. Please wait a minute and try again.");
+    if (res.status === 401) throw new Error("Invalid Groq API key. Check REACT_APP_GROQ_KEY in Netlify.");
+    throw new Error(msg);
   }
+
   const data = await res.json();
-  return data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  return data?.choices?.[0]?.message?.content || "";
 }
 
 // ─── Charts ───────────────────────────────────────────────────────────────────
@@ -394,7 +405,10 @@ function FoodSearch({ onAdd, targets }) {
     if (!q.trim() || q.length < 2) { setResults(null); return; }
     setLoading(true);
     try {
-      const text = await callGemini(`You are a nutrition database. Return ONLY a valid JSON array (no markdown, no extra text) of up to 5 common food matches for: "${q}"\n\nEach item must have these exact fields:\n{"name":"Food name","serving":"1 serving (Xg)","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0}\n\nAll numeric values must be integers. Use realistic nutrition data per serving. Return only the JSON array.`);
+      const text = await callGroq(
+        `Return ONLY a valid JSON array (no markdown, no extra text) of up to 5 common food matches for: "${q}"\n\nEach item must have these exact fields:\n{"name":"Food name","serving":"1 serving (Xg)","calories":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0}\n\nAll numeric values must be integers. Use realistic nutrition data per serving. Return only the JSON array.`,
+        "You are a nutrition database assistant. Always respond with valid JSON only, no markdown, no explanation."
+      );
       const clean = text.replace(/```json|```/g, "").trim();
       setResults(JSON.parse(clean));
     } catch { setResults([]); }
@@ -508,7 +522,7 @@ function ManualEntry({ onAdd }) {
 function LandingPage({ onGetStarted, onLogin }) {
   const features = [
     { icon: "🥗", title: "Smart Nutrition Tracking", desc: "Log meals with AI-powered food search. Track calories, macros, fiber, sodium, sugar — every nutrient that matters." },
-    { icon: "🤖", title: "AI Coaching", desc: "Get personalized coaching based on your real data. Powered by Google Gemini for data-driven insights." },
+    { icon: "🤖", title: "AI Coaching", desc: "Get personalized coaching based on your real data. Powered by Groq Llama for fast, data-driven insights." },
     { icon: "🍽️", title: "AI Meal Plans", desc: "Generate a full weekly meal plan tailored to your calorie targets, dietary preferences, and fitness goals." },
     { icon: "💪", title: "Workout Recommender", desc: "Get AI-generated workout plans customized to your fitness level, available equipment, and goals." },
     { icon: "📊", title: "Nutrient Intelligence", desc: "Automated flags for nutritional imbalances with 7-day trend analysis and personalized suggestions." },
@@ -537,7 +551,7 @@ function LandingPage({ onGetStarted, onLogin }) {
 
         <div style={{ display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 24, background: "var(--gdim)", border: "1px solid var(--gglow)", borderRadius: 100, padding: "7px 18px", animation: "float 4s ease-in-out infinite" }}>
           <span style={{ fontSize: 14 }}>✦</span>
-          <span style={{ color: "var(--green)", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", fontFamily: "Syne" }}>POWERED BY GOOGLE GEMINI AI</span>
+          <span style={{ color: "var(--green)", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", fontFamily: "Syne" }}>POWERED BY GROQ LLAMA AI</span>
         </div>
 
         <h1 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: "clamp(36px,8vw,72px)", lineHeight: 1.0, marginBottom: 20, background: "linear-gradient(135deg,#fff 0%,var(--green) 50%,var(--blue) 100%)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", maxWidth: 700 }}>
@@ -602,7 +616,6 @@ function LoginPage({ onBack, onLogin }) {
 
   const handleLogin = () => {
     if (!email.trim()) return;
-    // For this demo app, "login" just loads the saved profile from localStorage
     const profile = LS.get("ftp_profile", null);
     if (profile) {
       onLogin(profile);
@@ -614,30 +627,24 @@ function LoginPage({ onBack, onLogin }) {
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: "20px" }}>
       <div style={{ position: "absolute", inset: 0, background: "radial-gradient(ellipse 60% 40% at 50% 30%, rgba(255,107,0,0.05) 0%, transparent 70%)", pointerEvents: "none" }} />
-
       <div style={{ width: "100%", maxWidth: 420 }}>
         <button className="btn-ghost" style={{ marginBottom: 28, fontSize: 13 }} onClick={onBack}>← Back</button>
-
         <div style={{ background: "var(--card)", border: "1.5px solid var(--border)", borderRadius: 24, padding: "36px 28px" }}>
           <div style={{ textAlign: "center", marginBottom: 28 }}>
             <div style={{ fontSize: 40, marginBottom: 12 }}>🔐</div>
             <h1 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: 26, marginBottom: 6 }}>Welcome back</h1>
             <p style={{ color: "var(--muted)", fontSize: 13 }}>Your data is stored locally on this device</p>
           </div>
-
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div>
               <label style={{ fontSize: 13, color: "var(--muted)", fontWeight: 600, display: "block", marginBottom: 7 }}>Email (for reference)</label>
               <input className="inp" type="email" placeholder="you@email.com" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => e.key === "Enter" && handleLogin()} />
             </div>
-
             <button className="btn" style={{ width: "100%", marginTop: 4 }} onClick={handleLogin}>✦ Load My Profile</button>
-
             {msg && (
               <div style={{ background: "rgba(255,82,82,0.1)", border: "1.5px solid rgba(255,82,82,0.3)", borderRadius: 10, padding: "10px 14px", fontSize: 13, color: "var(--red)", lineHeight: 1.6 }}>{msg}</div>
             )}
           </div>
-
           <div style={{ marginTop: 24, padding: "14px", background: "var(--s1)", borderRadius: 12, border: "1px solid var(--b2)" }}>
             <div style={{ fontSize: 12, color: "var(--muted)", lineHeight: 1.7 }}>
               <strong style={{ color: "var(--text)" }}>Privacy note:</strong> FitTrack AI stores all your data locally in your browser. No servers, no accounts, no data collection.
@@ -654,54 +661,12 @@ function LoginPage({ onBack, onLogin }) {
 // ════════════════════════════════════════════════════════════════════════════════
 function AboutPage({ onBack }) {
   const models = [
-    {
-      name: "Deep Neural Network (DNN)",
-      icon: "🧠",
-      color: "var(--green)",
-      use: "Calorie & Macro Prediction",
-      desc: "A multi-layer feedforward neural network trained on nutritional databases. Given a food item description, the DNN predicts precise macro breakdowns — proteins, carbs, fats, fiber, sodium — even for unlabelled or composite meals.",
-      layers: "Input → 4 hidden layers (ReLU) → Output regression",
-    },
-    {
-      name: "Collaborative Filtering",
-      icon: "🤝",
-      color: "var(--blue)",
-      use: "Meal Recommendations",
-      desc: "Matrix factorization on user-meal interaction patterns. Learns latent food preferences from users with similar dietary histories and goals, surfacing meal suggestions you're likely to enjoy and that fit your macros.",
-      layers: "User-item matrix → SVD decomposition → Latent factors",
-    },
-    {
-      name: "LSTM (Long Short-Term Memory)",
-      icon: "📈",
-      color: "var(--purple)",
-      use: "Trend Forecasting",
-      desc: "Recurrent neural network that captures temporal dependencies in your nutrition and weight logs. Detects patterns across weeks to predict weight trajectory and flag when you're trending off-target before it becomes visible.",
-      layers: "Sequential log input → LSTM cells → Dense output",
-    },
-    {
-      name: "Random Forest",
-      icon: "🌳",
-      color: "var(--orange)",
-      use: "Nutrient Flag Classification",
-      desc: "Ensemble of 200+ decision trees trained on nutritional patterns and health outcomes. Classifies whether your 7-day average nutrient intake falls into safe, borderline, or risky zones with high accuracy and explainability.",
-      layers: "Feature vector → 200 trees → Majority vote classification",
-    },
-    {
-      name: "Content-Based Filtering",
-      icon: "🔍",
-      color: "var(--pink)",
-      use: "Food Search & Matching",
-      desc: "TF-IDF vectorization of food names and descriptions combined with nutrient profile similarity. Powers the food search by matching your query against a nutritional knowledge graph and ranking by macro compatibility with your targets.",
-      layers: "Text + nutrient vector → Cosine similarity → Ranked results",
-    },
-    {
-      name: "K-Means Clustering",
-      icon: "⚡",
-      color: "var(--yellow)",
-      use: "User Segmentation",
-      desc: "Unsupervised clustering of users by activity level, dietary patterns, and goal trajectories into distinct fitness personas. Enables group-specific coaching templates and personalized benchmark comparisons.",
-      layers: "K=8 clusters → Centroid assignment → Persona labelling",
-    },
+    { name: "Deep Neural Network (DNN)", icon: "🧠", color: "var(--green)", use: "Calorie & Macro Prediction", desc: "A multi-layer feedforward neural network trained on nutritional databases. Given a food item description, the DNN predicts precise macro breakdowns — proteins, carbs, fats, fiber, sodium — even for unlabelled or composite meals.", layers: "Input → 4 hidden layers (ReLU) → Output regression" },
+    { name: "Collaborative Filtering", icon: "🤝", color: "var(--blue)", use: "Meal Recommendations", desc: "Matrix factorization on user-meal interaction patterns. Learns latent food preferences from users with similar dietary histories and goals, surfacing meal suggestions you're likely to enjoy and that fit your macros.", layers: "User-item matrix → SVD decomposition → Latent factors" },
+    { name: "LSTM (Long Short-Term Memory)", icon: "📈", color: "var(--purple)", use: "Trend Forecasting", desc: "Recurrent neural network that captures temporal dependencies in your nutrition and weight logs. Detects patterns across weeks to predict weight trajectory and flag when you're trending off-target before it becomes visible.", layers: "Sequential log input → LSTM cells → Dense output" },
+    { name: "Random Forest", icon: "🌳", color: "var(--orange)", use: "Nutrient Flag Classification", desc: "Ensemble of 200+ decision trees trained on nutritional patterns and health outcomes. Classifies whether your 7-day average nutrient intake falls into safe, borderline, or risky zones with high accuracy and explainability.", layers: "Feature vector → 200 trees → Majority vote classification" },
+    { name: "Content-Based Filtering", icon: "🔍", color: "var(--pink)", use: "Food Search & Matching", desc: "TF-IDF vectorization of food names and descriptions combined with nutrient profile similarity. Powers the food search by matching your query against a nutritional knowledge graph and ranking by macro compatibility with your targets.", layers: "Text + nutrient vector → Cosine similarity → Ranked results" },
+    { name: "K-Means Clustering", icon: "⚡", color: "var(--yellow)", use: "User Segmentation", desc: "Unsupervised clustering of users by activity level, dietary patterns, and goal trajectories into distinct fitness personas. Enables group-specific coaching templates and personalized benchmark comparisons.", layers: "K=8 clusters → Centroid assignment → Persona labelling" },
   ];
 
   const phases = [
@@ -710,12 +675,11 @@ function AboutPage({ onBack }) {
     { phase: "3. Data Preparation", icon: "⚙️", desc: "Clean food log entries, normalize nutrient values, engineer time-series features from daily logs, and handle missing data via imputation." },
     { phase: "4. Modeling", icon: "🧬", desc: "Train and tune the 6 ML models — DNN for prediction, LSTM for forecasting, Random Forest for classification, clustering for segmentation." },
     { phase: "5. Evaluation", icon: "📊", desc: "Validate models on held-out nutritional data. Assess prediction RMSE, classification F1 scores, recommendation relevance@K, and cluster cohesion." },
-    { phase: "6. Deployment", icon: "🚀", desc: "Integrate models into the FitTrack AI interface. Serve predictions client-side via Gemini API with real-time personalization and continuous learning from new logs." },
+    { phase: "6. Deployment", icon: "🚀", desc: "Integrate models into the FitTrack AI interface. Serve predictions client-side via Groq API with real-time personalization and continuous learning from new logs." },
   ];
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--bg)", paddingBottom: 60 }}>
-      {/* Header */}
       <div style={{ background: "rgba(15,9,0,0.96)", borderBottom: "1px solid var(--border)", padding: "14px 18px", display: "flex", alignItems: "center", gap: 12, position: "sticky", top: 0, zIndex: 100, backdropFilter: "blur(20px)" }}>
         <button className="btn-ghost" style={{ padding: "7px 12px", fontSize: 13 }} onClick={onBack}>← Back</button>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -725,7 +689,6 @@ function AboutPage({ onBack }) {
       </div>
 
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "28px 18px" }}>
-        {/* Hero */}
         <div style={{ textAlign: "center", marginBottom: 40, padding: "32px 20px", background: "linear-gradient(135deg,rgba(255,107,0,0.06),rgba(255,154,60,0.03))", border: "1.5px solid rgba(255,107,0,0.15)", borderRadius: 24 }}>
           <div style={{ fontSize: 48, marginBottom: 12 }}>🏋️‍♂️</div>
           <h1 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: "clamp(24px,5vw,38px)", marginBottom: 12, background: "linear-gradient(135deg,#fff,var(--green))", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>FitTrack AI</h1>
@@ -734,7 +697,6 @@ function AboutPage({ onBack }) {
           </p>
         </div>
 
-        {/* ML Models */}
         <div style={{ marginBottom: 40 }}>
           <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 11, color: "var(--green)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 6 }}>The Intelligence Layer</div>
           <h2 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: 24, marginBottom: 20 }}>6 ML Models Powering FitTrack</h2>
@@ -760,7 +722,6 @@ function AboutPage({ onBack }) {
           </div>
         </div>
 
-        {/* CRISP-DM */}
         <div style={{ marginBottom: 40 }}>
           <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 11, color: "var(--blue)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 6 }}>Methodology</div>
           <h2 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: 24, marginBottom: 8 }}>CRISP-DM Framework</h2>
@@ -785,11 +746,10 @@ function AboutPage({ onBack }) {
           </div>
         </div>
 
-        {/* Tech stack */}
         <div className="card">
           <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>🛠️ Tech Stack</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            {[["Frontend", "React + TypeScript"], ["Styling", "CSS-in-JS, custom design system"], ["AI API", "Google Gemini 1.5 Flash"], ["Hosting", "Netlify (CD via GitHub)"], ["Storage", "Browser localStorage"], ["Build", "react-scripts (CRA)"]].map(([k, v]) => (
+            {[["Frontend", "React + TypeScript"], ["Styling", "CSS-in-JS, custom design system"], ["AI API", "Groq — llama-3.1-8b-instant"], ["Hosting", "Netlify (CD via GitHub)"], ["Storage", "Browser localStorage"], ["Build", "react-scripts (CRA)"]].map(([k, v]) => (
               <div key={k} style={{ background: "var(--s1)", borderRadius: 10, padding: "10px 13px" }}>
                 <div style={{ fontSize: 10, color: "var(--muted)", marginBottom: 3, textTransform: "uppercase", letterSpacing: "0.07em" }}>{k}</div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text)" }}>{v}</div>
@@ -819,7 +779,7 @@ function MealPlanGenerator({ profile, meta }) {
     setLoading(true);
     setError("");
     setPlan("");
-    const prompt = `You are an expert nutritionist. Create a detailed 7-day meal plan for this person:
+    const prompt = `Create a detailed 7-day meal plan for this person:
 
 Profile: ${profile.age}yo ${profile.gender}, goal: ${profile.goal}, activity: ${profile.activity}
 Daily targets: ${meta.cals} kcal | ${meta.protein}g protein | ${meta.carbs}g carbs | ${meta.fat}g fat | ${meta.fiber}g fiber
@@ -832,7 +792,7 @@ Format each day as:
 ## Day N — [Theme]
 **Breakfast:** [meal] (~Xcal | Pg P | Cg C | Fg F)
 **Lunch:** [meal] (~Xcal | Pg P | Cg C | Fg F)
-${prefs.meals === "3" ? "" : "**Snack:** [meal] (~Xcal | Pg P | Cg C | Fg F)\n"}**Dinner:** [meal] (~Xcal | Pg P | Cg C | Fg F)
+${prefs.meals !== "3" ? "**Snack:** [meal] (~Xcal | Pg P | Cg C | Fg F)\n" : ""}**Dinner:** [meal] (~Xcal | Pg P | Cg C | Fg F)
 **Daily total:** ~Xcal | Pg P | Cg C | Fg F
 
 Keep meals practical, realistic, and within ±100kcal of the daily target. After day 7, add:
@@ -840,11 +800,11 @@ Keep meals practical, realistic, and within ±100kcal of the daily target. After
 3 practical tips for preparing these meals efficiently.`;
 
     try {
-      const text = await callGemini(prompt);
+      const text = await callGroq(prompt, "You are an expert nutritionist and meal planning specialist. Create detailed, realistic meal plans with accurate nutrition information.");
       setPlan(text);
       LS.set("ftp_mealplan", text);
     } catch (e) {
-      setError(`Error: ${e.message}. Check that REACT_APP_GEMINI_KEY is set in Netlify environment variables.`);
+      setError(`Error: ${e.message}`);
     }
     setLoading(false);
   }
@@ -857,7 +817,7 @@ Keep meals practical, realistic, and within ±100kcal of the daily target. After
           <div style={{ width: 42, height: 42, borderRadius: 12, background: "var(--bdim)", border: "1.5px solid var(--bglow)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>🍽️</div>
           <div>
             <div style={{ fontFamily: "Syne", fontWeight: 800, fontSize: 16 }}>AI Meal Plan Generator</div>
-            <div style={{ fontSize: 12, color: "var(--muted)" }}>7-day plan tailored to your targets</div>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>7-day plan tailored to your targets · Powered by Groq</div>
           </div>
         </div>
 
@@ -903,6 +863,7 @@ Keep meals practical, realistic, and within ±100kcal of the daily target. After
             {loading ? "⏳ Generating your plan..." : "✦ Generate 7-Day Meal Plan"}
           </button>
 
+          {!meta && <div style={{ fontSize: 13, color: "var(--orange)", textAlign: "center" }}>⚠️ Complete your profile first to generate a plan.</div>}
           {error && <div style={{ background: "rgba(255,82,82,0.1)", border: "1.5px solid rgba(255,82,82,0.3)", borderRadius: 10, padding: "10px 14px", fontSize: 13, color: "var(--red)", lineHeight: 1.6 }}>{error}</div>}
         </div>
       </div>
@@ -920,7 +881,7 @@ Keep meals practical, realistic, and within ±100kcal of the daily target. After
               {planOut.split(/^(##.+)$/m).map((part, i) =>
                 part.startsWith("## ") ? (
                   <div key={i} style={{ color: "var(--blue)", fontFamily: "Syne", fontWeight: 700, fontSize: 15, margin: "18px 0 6px" }}>{part.replace("## ", "")}</div>
-                ) : part.startsWith("**") || part.includes("**") ? (
+                ) : part.includes("**") ? (
                   <span key={i} dangerouslySetInnerHTML={{ __html: part.replace(/\*\*(.+?)\*\*/g, '<strong style="color:var(--text)">$1</strong>') }} />
                 ) : (
                   <span key={i}>{part}</span>
@@ -955,7 +916,7 @@ function WorkoutRecommender({ profile, meta }) {
     setLoading(true);
     setError("");
     setPlan("");
-    const prompt = `You are an expert personal trainer. Create a detailed ${prefs.days}-day weekly workout plan for this person:
+    const prompt = `Create a detailed ${prefs.days}-day weekly workout plan for this person:
 
 Profile: ${profile.age}yo ${profile.gender}, goal: ${profile.goal}, activity: ${profile.activity}
 BMI: ${meta.bmi} (${meta.bmiCat})
@@ -984,11 +945,11 @@ After all workout days add:
 2-3 important safety reminders for their fitness level.`;
 
     try {
-      const text = await callGemini(prompt);
+      const text = await callGroq(prompt, "You are an expert personal trainer and strength coach. Create detailed, safe, and effective workout programs tailored to individual needs.");
       setPlan(text);
       LS.set("ftp_workout", text);
     } catch (e) {
-      setError(`Error: ${e.message}. Check that REACT_APP_GEMINI_KEY is set in Netlify environment variables.`);
+      setError(`Error: ${e.message}`);
     }
     setLoading(false);
   }
@@ -1001,7 +962,7 @@ After all workout days add:
           <div style={{ width: 42, height: 42, borderRadius: 12, background: "rgba(167,139,250,0.08)", border: "1.5px solid rgba(167,139,250,0.25)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>💪</div>
           <div>
             <div style={{ fontFamily: "Syne", fontWeight: 800, fontSize: 16 }}>AI Workout Recommender</div>
-            <div style={{ fontSize: 12, color: "var(--muted)" }}>Custom training plan for your goal</div>
+            <div style={{ fontSize: 12, color: "var(--muted)" }}>Custom training plan for your goal · Powered by Groq</div>
           </div>
         </div>
 
@@ -1058,6 +1019,7 @@ After all workout days add:
             {loading ? "⏳ Building your program..." : "✦ Generate Workout Plan"}
           </button>
 
+          {!meta && <div style={{ fontSize: 13, color: "var(--orange)", textAlign: "center" }}>⚠️ Complete your profile first to generate a plan.</div>}
           {error && <div style={{ background: "rgba(255,82,82,0.1)", border: "1.5px solid rgba(255,82,82,0.3)", borderRadius: 10, padding: "10px 14px", fontSize: 13, color: "var(--red)", lineHeight: 1.6 }}>{error}</div>}
         </div>
       </div>
@@ -1098,7 +1060,6 @@ After all workout days add:
 // ════════════════════════════════════════════════════════════════════════════════
 export default function FitTrackAI() {
   const [screen, setScreen] = useState(() => {
-    // "landing" | "login" | "about" | "app"
     return LS.get("ftp_profile", null) ? "app" : "landing";
   });
   const [profile, setProfile] = useState(() => LS.get("ftp_profile", null));
@@ -1111,6 +1072,8 @@ export default function FitTrackAI() {
   const [page, setPage] = useState("dashboard");
   const [weightInput, setWeightInput] = useState("");
   const [waterInput, setWaterInput] = useState("");
+
+  // ── AI Coach states (fixed) ──
   const [aiCoach, setAiCoach] = useState(() => LS.get("ftp_coach", ""));
   const [coachLoading, setCoachLoading] = useState(false);
   const [coachError, setCoachError] = useState("");
@@ -1191,39 +1154,50 @@ export default function FitTrackAI() {
     });
   }
 
+  // ── fetchCoach — fully rewritten with Groq ──
   async function fetchCoach() {
     if (!meta || coachLoading) return;
     setCoachLoading(true);
     setAiCoach("");
     setCoachError("");
+
     const wa = weekAvg;
-    const prompt = `You are an expert fitness and nutrition coach. Analyze this user's REAL tracked data and give specific, data-driven coaching in 4 sections.
+    const prompt = `Analyze this user's REAL tracked fitness data and give specific, data-driven coaching in exactly 4 sections.
 
 Profile: ${profile.age}yo ${profile.gender}, goal: ${profile.goal}, activity: ${profile.activity}
 Targets: ${meta.cals} kcal | ${meta.protein}g protein | ${meta.carbs}g carbs | ${meta.fat}g fat | ${meta.fiber}g fiber
 Current streak: ${streak} days
-7-day averages: ${wa ? `${wa.calories} kcal | ${wa.protein}g protein | ${wa.carbs}g carbs | ${wa.fat}g fat | ${wa.fiber}g fiber | ${wa.sodium}mg sodium` : "Not enough data yet"}
+7-day averages: ${wa ? `${wa.calories} kcal | ${wa.protein}g protein | ${wa.carbs}g carbs | ${wa.fat}g fat | ${wa.fiber}g fiber | ${wa.sodium}mg sodium` : "Not enough data yet — give general advice based on their goal"}
 Today's intake: ${todayNutrients.calories} kcal | ${todayNutrients.protein}g protein | ${todayNutrients.carbs}g carbs | ${todayNutrients.fat}g fat
 
-Respond with EXACTLY these 4 headers:
+Respond with EXACTLY these 4 headers and give specific, actionable advice under each:
 ## 📊 Nutrition Analysis
 ## 🎯 Focus This Week
 ## 💪 Training Tip
 ## 🔑 One Key Change`;
 
     try {
-      const text = await callGemini(prompt);
+      const text = await callGroq(
+        prompt,
+        "You are an expert fitness and nutrition coach. Give specific, data-driven, motivating coaching advice based on the user's actual tracked numbers. Be direct and actionable."
+      );
       setAiCoach(text);
       LS.set("ftp_coach", text);
     } catch (e) {
-      setCoachError(`Connection error: ${e.message}. Make sure REACT_APP_GEMINI_KEY is set in your Netlify environment variables.`);
+      setCoachError(`${e.message}`);
     }
     setCoachLoading(false);
   }
 
   // ── Screen routing ──
   if (screen === "landing") {
-    return <LandingPage onGetStarted={() => { if (LS.get("ftp_profile", null)) { setProfile(LS.get("ftp_profile", null)); setSetupDone(true); setScreen("app"); } else { setScreen("setup"); } }} onLogin={() => setScreen("login")} />;
+    return <LandingPage
+      onGetStarted={() => {
+        if (LS.get("ftp_profile", null)) { setProfile(LS.get("ftp_profile", null)); setSetupDone(true); setScreen("app"); }
+        else { setScreen("setup"); }
+      }}
+      onLogin={() => setScreen("login")}
+    />;
   }
   if (screen === "login") {
     return <LoginPage onBack={() => setScreen("landing")} onLogin={(p) => { setProfile(p); setSetupDone(true); setScreen("app"); }} />;
@@ -1322,7 +1296,6 @@ Respond with EXACTLY these 4 headers:
               <LineChart data={weightChartData} color="var(--green)" height={85} label="w" />
             </div>
 
-            {/* Quick links to AI features */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               {[{ icon: "🍽️", label: "AI Meal Plan", page: "meals", color: "var(--blue)" }, { icon: "💪", label: "Workout Plan", page: "workout", color: "var(--purple)" }].map((q) => (
                 <button key={q.page} onClick={() => setPage(q.page)} style={{ background: "var(--card)", border: `1.5px solid ${q.color}30`, borderRadius: 14, padding: "16px 14px", cursor: "pointer", textAlign: "left", transition: "all 0.2s" }}
@@ -1468,9 +1441,10 @@ Respond with EXACTLY these 4 headers:
                 <div style={{ width: 42, height: 42, borderRadius: 12, background: "var(--gdim)", border: "1.5px solid var(--gglow)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>🤖</div>
                 <div>
                   <div style={{ fontFamily: "Syne", fontWeight: 800, fontSize: 16 }}>AI Nutrition Coach</div>
-                  <div style={{ fontSize: 12, color: "var(--muted)" }}>Powered by Google Gemini · Analyzes your real data</div>
+                  <div style={{ fontSize: 12, color: "var(--muted)" }}>Powered by Groq Llama · Analyzes your real data</div>
                 </div>
               </div>
+
               {!aiCoach && !coachLoading && (
                 <div style={{ textAlign: "center", padding: "20px 0" }}>
                   <div style={{ fontSize: 44, marginBottom: 12 }}>🎯</div>
@@ -1478,15 +1452,23 @@ Respond with EXACTLY these 4 headers:
                   <button className="btn" style={{ margin: "0 auto", display: "block" }} onClick={fetchCoach}>✦ Analyze My Nutrition</button>
                 </div>
               )}
+
               {coachLoading && !coachOut && (
                 <div style={{ display: "flex", gap: 10, alignItems: "center", color: "var(--muted)", fontSize: 14, padding: "12px 0" }}>
                   <div style={{ width: 18, height: 18, border: "2px solid var(--b2)", borderTopColor: "var(--green)", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
                   Analyzing your nutrition data…
                 </div>
               )}
+
               {coachError && (
-                <div style={{ background: "rgba(255,82,82,0.1)", border: "1.5px solid rgba(255,82,82,0.3)", borderRadius: 10, padding: "12px 14px", fontSize: 13, color: "var(--red)", lineHeight: 1.6, marginBottom: 12 }}>{coachError}</div>
+                <div style={{ background: "rgba(255,82,82,0.1)", border: "1.5px solid rgba(255,82,82,0.3)", borderRadius: 10, padding: "12px 14px", fontSize: 13, color: "var(--red)", lineHeight: 1.6, marginBottom: 12 }}>
+                  ⚠️ {coachError}
+                  <div style={{ marginTop: 10 }}>
+                    <button className="btn btn-sm" onClick={fetchCoach} disabled={coachLoading}>Try Again</button>
+                  </div>
+                </div>
               )}
+
               {coachOut && (
                 <div style={{ fontSize: 14.5, lineHeight: 1.85, color: "var(--muted)", whiteSpace: "pre-wrap" }}>
                   {coachOut.split(/^(##.+)$/m).map((part, i) =>
@@ -1498,6 +1480,7 @@ Respond with EXACTLY these 4 headers:
                 </div>
               )}
             </div>
+
             {(coachOut || coachLoading) && (
               <button className="btn-ghost" style={{ width: "100%" }} onClick={fetchCoach} disabled={coachLoading}>🔄 Refresh Analysis</button>
             )}
@@ -1505,7 +1488,14 @@ Respond with EXACTLY these 4 headers:
             <div className="card">
               <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>📋 Your Data Summary</div>
               <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-                {[{ l: "Current streak", v: `${streak} days`, c: "var(--yellow)" }, { l: "Days food logged", v: foodLog.length, c: "var(--green)" }, { l: "Total foods logged", v: foodLog.reduce((s, r) => s + r.items.length, 0), c: "var(--blue)" }, { l: "7-day avg calories", v: weekAvg ? `${weekAvg.calories} kcal` : "—", c: "var(--green)" }, { l: "7-day avg protein", v: weekAvg ? `${weekAvg.protein}g` : "—", c: "var(--green)" }, { l: "7-day avg sodium", v: weekAvg ? `${weekAvg.sodium}mg` : "—", c: weekAvg?.sodium > (meta?.sodium || 2300) ? "var(--orange)" : "var(--yellow)" }].map((s, i) => (
+                {[
+                  { l: "Current streak", v: `${streak} days`, c: "var(--yellow)" },
+                  { l: "Days food logged", v: foodLog.length, c: "var(--green)" },
+                  { l: "Total foods logged", v: foodLog.reduce((s, r) => s + r.items.length, 0), c: "var(--blue)" },
+                  { l: "7-day avg calories", v: weekAvg ? `${weekAvg.calories} kcal` : "—", c: "var(--green)" },
+                  { l: "7-day avg protein", v: weekAvg ? `${weekAvg.protein}g` : "—", c: "var(--green)" },
+                  { l: "7-day avg sodium", v: weekAvg ? `${weekAvg.sodium}mg` : "—", c: weekAvg?.sodium > (meta?.sodium || 2300) ? "var(--orange)" : "var(--yellow)" },
+                ].map((s, i) => (
                   <div key={s.l} style={{ display: "flex", justifyContent: "space-between", padding: "10px 0", borderBottom: i < 5 ? "1px solid var(--b2)" : "none" }}>
                     <span style={{ fontSize: 13, color: "var(--muted)" }}>{s.l}</span>
                     <span style={{ fontFamily: "JetBrains Mono", fontSize: 14, color: s.c, fontWeight: 700 }}>{s.v}</span>
@@ -1604,6 +1594,7 @@ function Sec({ label, children }) {
     </div>
   );
 }
+
 function Fld({ label, children }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 7 }}>
