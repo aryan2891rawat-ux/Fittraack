@@ -191,7 +191,7 @@ async function callGroq(prompt, systemPrompt = "") {
       "Authorization": `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: "llama-3.1-8b-instant",
+      model: "openai/gpt-oss-20b",
       messages,
       temperature: 0.7,
       max_tokens: 1200,
@@ -749,7 +749,7 @@ function AboutPage({ onBack }) {
         <div className="card">
           <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>🛠️ Tech Stack</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
-            {[["Frontend", "React + TypeScript"], ["Styling", "CSS-in-JS, custom design system"], ["AI API", "Groq — llama-3.1-8b-instant"], ["Hosting", "Netlify (CD via GitHub)"], ["Storage", "Browser localStorage"], ["Build", "react-scripts (CRA)"]].map(([k, v]) => (
+            {[["Frontend", "React + TypeScript"], ["Styling", "CSS-in-JS, custom design system"], ["AI API", "Groq — openai/gpt-oss-20b"], ["Hosting", "Netlify (CD via GitHub)"], ["Storage", "Browser localStorage"], ["Build", "react-scripts (CRA)"]].map(([k, v]) => (
               <div key={k} style={{ background: "var(--s1)", borderRadius: 10, padding: "10px 13px" }}>
                 <div style={{ fontSize: 10, color: "var(--muted)", marginBottom: 3, textTransform: "uppercase", letterSpacing: "0.07em" }}>{k}</div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text)" }}>{v}</div>
