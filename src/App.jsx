@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 
 // ─── Global CSS ───────────────────────────────────────────────────────────────
 const css = `
-  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&family=JetBrains+Mono:wght@400;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap');
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
   :root{
     --bg:#0f0900; --s1:#1a0e00; --s2:#1f1200; --card:#1a1000;
@@ -13,7 +13,7 @@ const css = `
     --text:#fff4e8; --muted:#a8896a; --muted2:#5c4530;
   }
   html{scroll-behavior:smooth;}
-  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body{background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden;}
   ::-webkit-scrollbar{width:4px;} ::-webkit-scrollbar-track{background:var(--s1);} ::-webkit-scrollbar-thumb{background:var(--green);border-radius:3px;}
   @keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
   @keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
@@ -32,7 +32,7 @@ const css = `
   .pop{animation:pop 0.3s ease forwards;}
   .slide-down{animation:slideDown 0.25s ease forwards;}
 
-  input,select,textarea{font-family:'DM Sans',sans-serif;}
+  input,select,textarea{font-family:'Inter',sans-serif;}
   .inp{
     width:100%;background:var(--s1);border:1.5px solid var(--b2);
     border-radius:11px;color:var(--text);font-size:15px;padding:12px 15px;outline:none;
@@ -40,11 +40,12 @@ const css = `
   }
   .inp:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--gdim);background:var(--s2);}
   .inp::placeholder{color:var(--muted2);}
+  select.inp{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%23ff9a3c' stroke-width='2' stroke-linecap='round'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px!important;}
   .inp option{background:var(--s1);}
 
   .btn{
     background:linear-gradient(135deg,var(--green),#ff9a3c);color:#fff;border:none;
-    border-radius:12px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;
+    border-radius:12px;font-family:'Inter',sans-serif;font-size:15px;font-weight:700;
     padding:13px 22px;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s,opacity 0.15s;
   }
   .btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 28px var(--gglow);}
@@ -52,7 +53,7 @@ const css = `
   .btn-sm{padding:9px 16px;font-size:13px;border-radius:10px;}
   .btn-ghost{
     background:var(--s1);color:var(--muted);border:1.5px solid var(--b2);
-    border-radius:11px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;
+    border-radius:11px;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;
     padding:10px 18px;cursor:pointer;transition:all 0.18s;
   }
   .btn-ghost:hover{border-color:var(--green);color:var(--text);}
@@ -60,7 +61,7 @@ const css = `
   .seg{display:flex;background:var(--s1);border-radius:11px;padding:4px;border:1.5px solid var(--border);}
   .seg-b{
     flex:1;padding:8px 6px;background:transparent;border:none;border-radius:8px;
-    color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;
+    color:var(--muted);font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
     cursor:pointer;transition:all 0.18s;white-space:nowrap;
   }
   .seg-b.on{background:var(--green);color:#fff;}
@@ -78,7 +79,7 @@ const css = `
   .nav-item{
     flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;
     padding:10px 4px;background:transparent;border:none;cursor:pointer;
-    color:var(--muted);font-family:'DM Sans',sans-serif;font-size:10px;font-weight:600;
+    color:var(--muted);font-family:'Inter',sans-serif;font-size:10px;font-weight:600;
     transition:color 0.2s,transform 0.2s;
   }
   .nav-item:hover{transform:translateY(-2px);}
@@ -122,6 +123,7 @@ const css = `
   details.faq summary::after{content:"+";color:var(--green);font-size:20px;font-weight:400;}
   details.faq[open] summary::after{content:"–";}
   details.faq p{margin-top:10px;color:var(--muted);font-size:13px;line-height:1.7;}
+  h1,h2{letter-spacing:-0.02em;}
 `;
 if (!document.getElementById("ftp-css")) {
   const sel = document.createElement("style");
@@ -212,7 +214,12 @@ function calcMeta(p) {
   const bmr = p.gender === "male" ? 10 * w + 6.25 * h - 5 * age + 5 : 10 * w + 6.25 * h - 5 * age - 161;
   const mult = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, veryActive: 1.9 };
   const tdee = Math.round(bmr * (mult[p.activity] || 1.55));
-  const cals = { lose: Math.round(tdee - 500), maintain: tdee, gain: Math.round(tdee + 350) }[p.goal] || tdee;
+  let cals = { lose: Math.round(tdee - 500), maintain: tdee, gain: Math.round(tdee + 350) }[p.goal] || tdee;
+  if (p.goal === "lose") {
+    const floor = Math.min(p.gender === "male" ? 1500 : 1200, tdee); // never cut below a safe minimum
+    cals = Math.max(cals, floor);
+    if (w / (h / 100) ** 2 < 18.5) cals = tdee; // underweight: no deficit
+  }
   const protein = Math.round(w * (p.goal === "gain" ? 2.2 : 1.8));
   const fat = Math.round((cals * 0.28) / 9);
   const carbs = Math.round((cals - protein * 4 - fat * 9) / 4);
@@ -226,18 +233,20 @@ function calcMeta(p) {
   return { cals, tdee, protein, fat, carbs, fiber, sodium, sugar, bmi, bmiCat, bmiColor, weightKg: w, water };
 }
 
+const SEEN = new Set();
 function useTypewriter(text) {
   const [out, setOut] = useState("");
   const [done, setDone] = useState(false);
   useEffect(() => {
     if (!text) { setOut(""); setDone(false); return; }
+    if (SEEN.has(text)) { setOut(text); setDone(true); return; }
     setOut(""); setDone(false);
     const step = Math.max(2, Math.ceil(text.length / 350));
     let i = 0;
     const iv = setInterval(() => {
       i += step;
       setOut(text.slice(0, i));
-      if (i >= text.length) { clearInterval(iv); setDone(true); }
+      if (i >= text.length) { clearInterval(iv); SEEN.add(text); setDone(true); }
     }, 14);
     return () => clearInterval(iv);
   }, [text]);
@@ -289,7 +298,7 @@ function RichText({ text, color = "var(--green)", done = true }) {
     <div style={{ fontSize: 14, lineHeight: 1.85, color: "var(--muted)", whiteSpace: "pre-wrap" }}>
       {text.split(/^(##.+)$/m).map((p, i) =>
         p.startsWith("##") ? (
-          <div key={i} style={{ color, fontFamily: "Syne", fontWeight: 700, fontSize: 15, margin: "18px 0 6px" }}>{p.replace(/^##\s*/, "")}</div>
+          <div key={i} style={{ color, fontFamily: "Outfit", fontWeight: 700, fontSize: 15, margin: "18px 0 6px" }}>{p.replace(/^##\s*/, "")}</div>
         ) : <Bold key={i} text={p} />
       )}
       {!done && <span className="typing-cur" style={{ background: color }} />}
@@ -309,7 +318,7 @@ function Logo({ size = 17 }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
       <div style={{ width: 8, height: 8, borderRadius: "50%", background: "var(--green)", animation: "pulse 2s infinite", boxShadow: "0 0 10px var(--green)" }} />
-      <span style={{ fontFamily: "Syne", fontWeight: 900, fontSize: size, color: "var(--green)", letterSpacing: "-0.02em" }}>FitTrack AI</span>
+      <span style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: size, color: "var(--green)", letterSpacing: "-0.02em" }}>FitTrack AI</span>
     </div>
   );
 }
@@ -498,9 +507,12 @@ function FoodSearch({ onAdd }) {
   const [selected, setSelected] = useState(null);
   const [serving, setServing] = useState("1");
   const debounceRef = useRef(null);
+  const reqRef = useRef(0);
+  const [searchErr, setSearchErr] = useState("");
 
   async function searchFood(q) {
-    if (!q.trim() || q.length < 2) { setResults(null); return; }
+    const id = ++reqRef.current; setSearchErr("");
+    if (!q.trim() || q.length < 3) { setResults(null); return; }
     setLoading(true);
     try {
       const text = await callGroq(
@@ -509,8 +521,8 @@ function FoodSearch({ onAdd }) {
         { maxTokens: 1800 }
       );
       const m = text.match(/\[[\s\S]*\]/);
-      setResults(m ? JSON.parse(m[0]) : []);
-    } catch { setResults([]); }
+      if (id === reqRef.current) setResults(m ? JSON.parse(m[0]) : []);
+    } catch (e) { if (id === reqRef.current) { setResults(null); setSearchErr(e.message); } }
     setLoading(false);
   }
 
@@ -519,9 +531,9 @@ function FoodSearch({ onAdd }) {
     setQuery(v);
     setSelected(null);
     clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => searchFood(v), 600);
+    debounceRef.current = setTimeout(() => searchFood(v), 900);
   };
-  const handleSelect = (food) => { setSelected(food); setResults(null); setQuery(food.name); };
+  const handleSelect = (food) => { reqRef.current++; setSelected(food); setResults(null); setQuery(food.name); };
   const s = parseFloat(serving) || 1;
   const handleAdd = () => {
     if (!selected) return;
@@ -555,6 +567,7 @@ function FoodSearch({ onAdd }) {
         </div>
       )}
       {results && results.length === 0 && !loading && <div style={{ fontSize: 13, color: "var(--muted)", padding: "8px 4px" }}>No results — try a different search term</div>}
+      {searchErr && <ErrorBox>{searchErr}</ErrorBox>}
       {selected && (
         <div className="pop" style={{ background: "var(--gdim)", border: "1.5px solid var(--gglow)", borderRadius: 14, padding: 16 }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 12 }}>
@@ -633,7 +646,7 @@ function LandingPage({ onSignup, onLogin, onAbout }) {
     ["03", "Track and improve", "Log meals, weight and water. Let the AI coach and planners do the thinking."],
   ];
   const faqs = [
-    ["Where is my data stored?", "On your own device, inside your browser. FitTrack AI has no server database, so nothing you log is uploaded or sold."],
+    ["Where is my data stored?", "On your own device, inside your browser. FitTrack AI has no server database. AI features send only what each request needs (a food search, or your goal, targets and weekly averages) to Groq to generate a reply."],
     ["Is it free?", "Yes. The AI features run through the Groq API, which can occasionally rate-limit — if that happens, wait a minute and retry."],
     ["How are my targets calculated?", "With the Mifflin-St Jeor equation for BMR, scaled by your activity level and adjusted for your goal."],
   ];
@@ -657,10 +670,10 @@ function LandingPage({ onSignup, onLogin, onAbout }) {
 
         <div className="fade-up" style={{ display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 26, background: "var(--gdim)", border: "1px solid var(--gglow)", borderRadius: 100, padding: "7px 18px", animation: "float 4s ease-in-out infinite" }}>
           <span style={{ fontSize: 14 }}>✦</span>
-          <span style={{ color: "var(--green)", fontSize: 12, fontWeight: 700, letterSpacing: "0.12em", fontFamily: "Syne" }}>AI-POWERED FITNESS & NUTRITION</span>
+          <span style={{ color: "var(--green)", fontSize: 12, fontWeight: 700, letterSpacing: "0.12em", fontFamily: "Outfit" }}>AI-POWERED FITNESS & NUTRITION</span>
         </div>
 
-        <h1 className="grad-text fade-up" style={{ fontFamily: "Syne", fontWeight: 900, fontSize: "clamp(40px,9vw,84px)", lineHeight: 0.98, marginBottom: 22, maxWidth: 780, letterSpacing: "-0.03em" }}>
+        <h1 className="grad-text fade-up" style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: "clamp(40px,9vw,84px)", lineHeight: 0.98, marginBottom: 22, maxWidth: 780, letterSpacing: "-0.03em" }}>
           Eat smarter.<br />Train harder.<br />Track everything.
         </h1>
 
@@ -674,7 +687,7 @@ function LandingPage({ onSignup, onLogin, onAbout }) {
         </div>
 
         <div style={{ display: "flex", gap: 34, marginTop: 54, flexWrap: "wrap", justifyContent: "center" }}>
-          {[["10+", "Nutrients tracked"], ["7-day", "AI meal plans"], ["100%", "On-device data"]].map(([v, l]) => (
+          {[["7", "Nutrients tracked"], ["7-day", "AI meal plans"], ["Local", "Logs stored on-device"]].map(([v, l]) => (
             <div key={l} style={{ textAlign: "center" }}>
               <div style={{ fontFamily: "JetBrains Mono", fontSize: 30, fontWeight: 700, color: "var(--green)" }}>{v}</div>
               <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 2 }}>{l}</div>
@@ -683,6 +696,7 @@ function LandingPage({ onSignup, onLogin, onAbout }) {
         </div>
       </div>
 
+      <Gallery />
       <div className="marquee" style={{ padding: "10px 0 30px" }}>
         <div className="marquee-track">
           {[...chips, ...chips].map((c, i) => <span key={i} className="chip">{c}</span>)}
@@ -691,14 +705,14 @@ function LandingPage({ onSignup, onLogin, onAbout }) {
 
       <div style={{ maxWidth: 940, margin: "0 auto", padding: "40px 20px" }}>
         <div style={{ textAlign: "center", marginBottom: 40 }}>
-          <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 11, color: "var(--green)", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 10 }}>Everything you need</div>
-          <h2 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: "clamp(26px,5vw,42px)", lineHeight: 1.1 }}>Built for real, lasting results</h2>
+          <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 11, color: "var(--green)", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 10 }}>Everything you need</div>
+          <h2 style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: "clamp(26px,5vw,42px)", lineHeight: 1.1 }}>Built for real, lasting results</h2>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(270px,1fr))", gap: 16 }}>
           {features.map((f) => (
             <div key={f.title} className="feature-card">
               <div style={{ fontSize: 32, marginBottom: 12 }}>{f.icon}</div>
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 15, marginBottom: 8 }}>{f.title}</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 15, marginBottom: 8 }}>{f.title}</div>
               <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.7 }}>{f.desc}</div>
             </div>
           ))}
@@ -707,14 +721,14 @@ function LandingPage({ onSignup, onLogin, onAbout }) {
 
       <div style={{ maxWidth: 940, margin: "0 auto", padding: "40px 20px" }}>
         <div style={{ textAlign: "center", marginBottom: 36 }}>
-          <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 11, color: "var(--blue)", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 10 }}>How it works</div>
-          <h2 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: "clamp(24px,5vw,36px)" }}>Up and running in three steps</h2>
+          <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 11, color: "var(--blue)", letterSpacing: "0.18em", textTransform: "uppercase", marginBottom: 10 }}>How it works</div>
+          <h2 style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: "clamp(24px,5vw,36px)" }}>Up and running in three steps</h2>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))", gap: 16 }}>
           {steps.map(([n, t, d]) => (
             <div key={n} className="glass" style={{ padding: 24, borderRadius: 18 }}>
               <div className="grad-text" style={{ fontFamily: "JetBrains Mono", fontSize: 34, fontWeight: 700, marginBottom: 8 }}>{n}</div>
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 16, marginBottom: 6 }}>{t}</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 16, marginBottom: 6 }}>{t}</div>
               <div style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.7 }}>{d}</div>
             </div>
           ))}
@@ -722,7 +736,7 @@ function LandingPage({ onSignup, onLogin, onAbout }) {
       </div>
 
       <div style={{ maxWidth: 680, margin: "0 auto", padding: "40px 20px" }}>
-        <h2 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: 28, textAlign: "center", marginBottom: 24 }}>Questions, answered</h2>
+        <h2 style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 28, textAlign: "center", marginBottom: 24 }}>Questions, answered</h2>
         <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
           {faqs.map(([q, a]) => (
             <details key={q} className="faq"><summary>{q}</summary><p>{a}</p></details>
@@ -733,14 +747,14 @@ function LandingPage({ onSignup, onLogin, onAbout }) {
       <div style={{ maxWidth: 620, margin: "0 auto 60px", padding: "20px 20px 0", textAlign: "center" }}>
         <div className="glass" style={{ padding: "42px 30px" }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>🚀</div>
-          <h2 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: 28, marginBottom: 10 }}>Ready to start?</h2>
+          <h2 style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 28, marginBottom: 10 }}>Ready to start?</h2>
           <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 24, lineHeight: 1.7 }}>Create your account, set your goal, and log your first meal today.</p>
           <button className="btn" style={{ fontSize: 16, padding: "15px 36px" }} onClick={onSignup}>✦ Get started free</button>
         </div>
       </div>
 
       <div style={{ textAlign: "center", padding: "0 20px 40px", color: "var(--muted2)", fontSize: 12 }}>
-        FitTrack AI · Your data never leaves your device
+        FitTrack AI · Logs stored on your device · AI requests go to Groq
       </div>
     </div>
   );
@@ -784,7 +798,7 @@ function AuthPage({ mode, setMode, onBack, onAuthed }) {
         <div className="glass fade-up" style={{ padding: "34px 28px" }}>
           <div style={{ textAlign: "center", marginBottom: 24 }}>
             <Logo size={20} />
-            <h1 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: 27, margin: "18px 0 6px" }}>{signup ? "Create your account" : "Welcome back"}</h1>
+            <h1 style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 27, margin: "18px 0 6px" }}>{signup ? "Create your account" : "Welcome back"}</h1>
             <p style={{ color: "var(--muted)", fontSize: 13 }}>{signup ? "Start tracking in under a minute." : "Log in to pick up where you left off."}</p>
           </div>
 
@@ -857,7 +871,7 @@ function AboutPage({ onBack }) {
       <div style={{ maxWidth: 720, margin: "0 auto", padding: "28px 18px" }}>
         <div className="glass" style={{ textAlign: "center", marginBottom: 28, padding: "34px 20px" }}>
           <div style={{ fontSize: 48, marginBottom: 12 }}>🏋️‍♂️</div>
-          <h1 className="grad-text" style={{ fontFamily: "Syne", fontWeight: 900, fontSize: "clamp(26px,5vw,40px)", marginBottom: 12 }}>FitTrack AI</h1>
+          <h1 className="grad-text" style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: "clamp(26px,5vw,40px)", marginBottom: 12 }}>FitTrack AI</h1>
           <p style={{ color: "var(--muted)", fontSize: 15, lineHeight: 1.8, maxWidth: 520, margin: "0 auto" }}>
             A fitness and nutrition tracker that pairs rule-based health calculations with an LLM-powered coach, meal planner and workout recommender.
           </p>
@@ -870,8 +884,8 @@ function AboutPage({ onBack }) {
         </div>
 
         <div style={{ marginBottom: 40 }}>
-          <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 11, color: "var(--green)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 6 }}>Research architecture</div>
-          <h2 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: 24, marginBottom: 20 }}>6 ML models in the design</h2>
+          <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 11, color: "var(--green)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 6 }}>Research architecture</div>
+          <h2 style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 24, marginBottom: 20 }}>6 ML models in the design</h2>
           <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             {models.map(([name, icon, color, use, desc, arch]) => (
               <div key={name} className="ml-model-card">
@@ -879,7 +893,7 @@ function AboutPage({ onBack }) {
                   <div style={{ width: 44, height: 44, borderRadius: 12, background: `${color}15`, border: `1.5px solid ${color}40`, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, flexShrink: 0 }}>{icon}</div>
                   <div style={{ flex: 1 }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 4 }}>
-                      <span style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 15 }}>{name}</span>
+                      <span style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 15 }}>{name}</span>
                       <span style={{ background: `${color}20`, color, border: `1px solid ${color}40`, borderRadius: 100, padding: "2px 10px", fontSize: 11, fontWeight: 700, fontFamily: "JetBrains Mono" }}>{use}</span>
                     </div>
                     <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.7, marginBottom: 8 }}>{desc}</p>
@@ -895,8 +909,8 @@ function AboutPage({ onBack }) {
         </div>
 
         <div style={{ marginBottom: 40 }}>
-          <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 11, color: "var(--blue)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 6 }}>Methodology</div>
-          <h2 style={{ fontFamily: "Syne", fontWeight: 900, fontSize: 24, marginBottom: 8 }}>CRISP-DM Framework</h2>
+          <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 11, color: "var(--blue)", letterSpacing: "0.15em", textTransform: "uppercase", marginBottom: 6 }}>Methodology</div>
+          <h2 style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: 24, marginBottom: 8 }}>CRISP-DM Framework</h2>
           <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.7, marginBottom: 20 }}>
             The project follows the <strong style={{ color: "var(--text)" }}>Cross-Industry Standard Process for Data Mining (CRISP-DM)</strong>, an iterative methodology for data science projects.
           </p>
@@ -905,7 +919,7 @@ function AboutPage({ onBack }) {
               <div key={phase} style={{ background: "var(--s1)", border: "1.5px solid var(--b2)", borderRadius: 14, padding: 16 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
                   <div style={{ width: 32, height: 32, borderRadius: 10, background: "var(--gdim)", border: "1px solid var(--gglow)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16 }}>{icon}</div>
-                  <span style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 13, color: "var(--green)" }}>{phase}</span>
+                  <span style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 13, color: "var(--green)" }}>{phase}</span>
                 </div>
                 <p style={{ fontSize: 13, color: "var(--muted)", lineHeight: 1.65 }}>{desc}</p>
               </div>
@@ -914,7 +928,7 @@ function AboutPage({ onBack }) {
         </div>
 
         <div className="card">
-          <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>🛠️ Tech Stack</div>
+          <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>🛠️ Tech Stack</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
             {[["Frontend", "React"], ["Styling", "CSS-in-JS, custom design system"], ["AI API", "Groq — openai/gpt-oss-20b"], ["Hosting", "Netlify (CD via GitHub)"], ["Accounts & storage", "Browser localStorage + PBKDF2"], ["Build", "react-scripts (CRA)"]].map(([k, v]) => (
               <div key={k} style={{ background: "var(--s1)", borderRadius: 10, padding: "10px 13px" }}>
@@ -990,12 +1004,13 @@ Keep meals practical, realistic, and within ±100kcal of the daily target. Keep 
 
   return (
     <div className="fade-in" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <Banner id={IMG.salad} title="Eat well, effortlessly" sub="A full week of meals matched to your targets" />
       <div className="card" style={{ border: "1.5px solid rgba(255,154,60,0.25)", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: "linear-gradient(90deg,transparent,var(--blue),transparent)" }} />
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
           <div style={{ width: 42, height: 42, borderRadius: 12, background: "var(--bdim)", border: "1.5px solid var(--bglow)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>🍽️</div>
           <div>
-            <div style={{ fontFamily: "Syne", fontWeight: 800, fontSize: 16 }}>AI Meal Plan Generator</div>
+            <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: 16 }}>AI Meal Plan Generator</div>
             <div style={{ fontSize: 12, color: "var(--muted)" }}>A full week of meals matched to your targets</div>
           </div>
         </div>
@@ -1084,12 +1099,13 @@ After all workout days add:
 
   return (
     <div className="fade-in" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <Banner id={IMG.gym} title="Train with a plan" sub="Built around your goal and your equipment" />
       <div className="card" style={{ border: "1.5px solid rgba(167,139,250,0.25)", position: "relative", overflow: "hidden" }}>
         <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: "linear-gradient(90deg,transparent,var(--purple),transparent)" }} />
         <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
           <div style={{ width: 42, height: 42, borderRadius: 12, background: "rgba(167,139,250,0.08)", border: "1.5px solid rgba(167,139,250,0.25)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>💪</div>
           <div>
-            <div style={{ fontFamily: "Syne", fontWeight: 800, fontSize: 16 }}>AI Workout Recommender</div>
+            <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: 16 }}>AI Workout Recommender</div>
             <div style={{ fontSize: 12, color: "var(--muted)" }}>A training plan built around your goal and gear</div>
           </div>
         </div>
@@ -1126,6 +1142,211 @@ After all workout days add:
       </div>
       <PlanOutput plan={plan} loading={loading} color="var(--purple)" loadingText="Designing your personalized training program…" onRegen={generateWorkout} />
     </div>
+  );
+}
+
+// ─── Rewards ──────────────────────────────────────────────────────────────────
+const GOALS = [
+  { id: "food", icon: "🍽️", label: "Log a meal", xp: 10, met: (d) => d.items > 0 },
+  { id: "cals", icon: "🔥", label: "Calories within 85–110% of target", xp: 30, met: (d) => !!d.meta && d.cals >= d.meta.cals * 0.85 && d.cals <= d.meta.cals * 1.1 },
+  { id: "protein", icon: "🥩", label: "Hit 90% of your protein target", xp: 25, met: (d) => !!d.meta && d.protein >= d.meta.protein * 0.9 },
+  { id: "water", icon: "💧", label: "Reach your water target", xp: 20, met: (d) => d.water >= d.waterTarget },
+  { id: "weight", icon: "⚖️", label: "Log your weight", xp: 10, met: (d) => !!d.weight },
+];
+const levelOf = (xp) => Math.floor(xp / 100) + 1;
+const BADGES = [
+  { id: "first", icon: "🌱", name: "First Step", desc: "Complete a daily goal", test: (s) => s.total >= 1 },
+  { id: "s3", icon: "🔥", name: "3-Day Streak", desc: "Log 3 days in a row", test: (s) => s.streak >= 3 },
+  { id: "s7", icon: "⚡", name: "Week Warrior", desc: "7-day streak", test: (s) => s.streak >= 7 },
+  { id: "s14", icon: "🏅", name: "Fortnight Focus", desc: "14-day streak", test: (s) => s.streak >= 14 },
+  { id: "s30", icon: "👑", name: "Monthly Legend", desc: "30-day streak", test: (s) => s.streak >= 30 },
+  { id: "perfect", icon: "💎", name: "Perfect Day", desc: "Complete all 5 daily goals", test: (s) => s.perfect >= 1 },
+  { id: "hydro", icon: "🌊", name: "Hydration Hero", desc: "Hit your water goal 7 times", test: (s) => s.count("water") >= 7 },
+  { id: "protein", icon: "💪", name: "Protein Pro", desc: "Hit your protein goal 7 times", test: (s) => s.count("protein") >= 7 },
+  { id: "lvl5", icon: "🚀", name: "Level 5", desc: "Reach level 5", test: (s, xp) => levelOf(xp) >= 5 },
+];
+const TITLES = ["Rookie", "Mover", "Grinder", "Athlete", "Beast", "Legend"];
+
+function rewardStats(done, streak) {
+  const keys = Object.keys(done);
+  const count = (id) => keys.filter((k) => k.endsWith(`:${id}`)).length;
+  return { streak, count, perfect: count("perfect"), total: keys.length - count("perfect") };
+}
+
+function useRewards(d, streak) {
+  const [state, setState] = useState(() => LS.get("rewards", { xp: 0, done: {}, badges: {} }));
+  const [toast, setToast] = useState("");
+  const metIds = GOALS.filter((g) => g.met(d)).map((g) => g.id).join(",");
+
+  useEffect(() => { LS.set("rewards", state); }, [state]);
+
+  useEffect(() => {
+    const day = today();
+    const ids = metIds ? metIds.split(",") : [];
+    const done = { ...state.done };
+    const msgs = [];
+    let gain = 0;
+    GOALS.filter((g) => ids.includes(g.id) && !done[`${day}:${g.id}`]).forEach((g) => {
+      done[`${day}:${g.id}`] = 1; gain += g.xp; msgs.push(`${g.icon} ${g.label}  +${g.xp} XP`);
+    });
+    if (ids.length === GOALS.length && !done[`${day}:perfect`]) {
+      done[`${day}:perfect`] = 1; gain += 50; msgs.push("💎 Perfect day!  +50 XP");
+    }
+    const xp = state.xp + gain;
+    const st = rewardStats(done, streak);
+    const badges = { ...state.badges };
+    BADGES.forEach((b) => {
+      if (!badges[b.id] && b.test(st, xp)) { badges[b.id] = day; msgs.push(`${b.icon} Badge unlocked: ${b.name}`); }
+    });
+    if (!msgs.length) return;
+    if (levelOf(xp) > levelOf(state.xp)) msgs.push(`⬆️ Level ${levelOf(xp)} reached!`);
+    setState({ xp, done, badges });
+    setToast(msgs.join("\n"));
+  }, [metIds, streak, state]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(""), 4500);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  return { ...state, toast, dismiss: () => setToast(""), level: levelOf(state.xp) };
+}
+
+function RewardToast({ text, onClose }) {
+  if (!text) return null;
+  return (
+    <div className="pop" onClick={onClose} style={{ position: "fixed", left: 12, right: 12, bottom: 88, maxWidth: 420, margin: "0 auto", zIndex: 400, background: "linear-gradient(135deg,#2a1500,#1a0e00)", border: "1.5px solid var(--green)", borderRadius: 16, padding: "14px 16px", boxShadow: "0 12px 40px rgba(255,107,0,0.3)", cursor: "pointer" }}>
+      <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: 13, color: "var(--yellow)", marginBottom: 6 }}>🎉 Reward earned!</div>
+      <div style={{ fontSize: 13, lineHeight: 1.7, whiteSpace: "pre-line" }}>{text}</div>
+    </div>
+  );
+}
+
+function RewardsPage({ rewards, d }) {
+  const { xp, level, done, badges } = rewards;
+  const into = xp % 100;
+  const day = today();
+  const unlocked = BADGES.filter((b) => badges[b.id]).length;
+  return (
+    <div className="fade-in" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <Banner id={IMG.run} title="Earn XP. Unlock badges." sub="Small daily wins add up to big results" h={120} />
+      <div className="card" style={{ position: "relative", overflow: "hidden", border: "1.5px solid rgba(255,107,0,0.25)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <div style={{ width: 70, height: 70, borderRadius: "50%", background: "linear-gradient(135deg,var(--green),var(--yellow))", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#1a0e00", flexShrink: 0 }}>
+            <span style={{ fontSize: 10, fontWeight: 700 }}>LEVEL</span>
+            <span style={{ fontFamily: "JetBrains Mono", fontSize: 26, fontWeight: 700, lineHeight: 1 }}>{level}</span>
+          </div>
+          <div style={{ flex: 1 }}>
+            <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: 18 }}>{TITLES[Math.min(level - 1, TITLES.length - 1)]}</div>
+            <div style={{ fontSize: 12, color: "var(--muted)", marginBottom: 8 }}>{xp} XP total · {100 - into} XP to level {level + 1}</div>
+            <div style={{ background: "var(--b2)", borderRadius: 5, height: 8, overflow: "hidden" }}>
+              <div style={{ width: `${into}%`, height: "100%", background: "linear-gradient(90deg,var(--green),var(--yellow))", transition: "width 0.8s ease" }} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="card">
+        <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--green)", marginBottom: 12 }}>🎯 Today's Goals</div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          {GOALS.map((g) => {
+            const ok = done[`${day}:${g.id}`] || g.met(d);
+            return (
+              <div key={g.id} style={{ display: "flex", alignItems: "center", gap: 12, background: ok ? "var(--gdim)" : "var(--s1)", border: `1.5px solid ${ok ? "var(--gglow)" : "var(--b2)"}`, borderRadius: 12, padding: "10px 14px" }}>
+                <span style={{ fontSize: 20 }}>{ok ? "✅" : g.icon}</span>
+                <span style={{ flex: 1, fontSize: 13, color: ok ? "var(--text)" : "var(--muted)" }}>{g.label}</span>
+                <span style={{ fontFamily: "JetBrains Mono", fontSize: 12, color: ok ? "var(--green)" : "var(--muted2)" }}>+{g.xp} XP</span>
+              </div>
+            );
+          })}
+          <div style={{ fontSize: 12, color: "var(--muted)", textAlign: "center", marginTop: 4 }}>
+            {done[`${day}:perfect`] ? "💎 Perfect day bonus earned!" : "Finish all 5 for a +50 XP Perfect Day bonus"}
+          </div>
+        </div>
+      </div>
+      <div className="card">
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 12 }}>
+          <span style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--yellow)" }}>🏆 Badges</span>
+          <span style={{ fontFamily: "JetBrains Mono", fontSize: 13, color: "var(--muted)" }}>{unlocked}/{BADGES.length}</span>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(130px,1fr))", gap: 10 }}>
+          {BADGES.map((b) => {
+            const got = badges[b.id];
+            return (
+              <div key={b.id} style={{ background: "var(--s1)", border: `1.5px solid ${got ? "var(--gglow)" : "var(--b2)"}`, borderRadius: 14, padding: 14, textAlign: "center", opacity: got ? 1 : 0.45 }}>
+                <div style={{ fontSize: 30, filter: got ? "none" : "grayscale(1)" }}>{got ? b.icon : "🔒"}</div>
+                <div style={{ fontSize: 12, fontWeight: 700, marginTop: 6 }}>{b.name}</div>
+                <div style={{ fontSize: 10, color: "var(--muted)", marginTop: 3, lineHeight: 1.5 }}>{b.desc}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Photos & topic banners (Unsplash; each falls back to a gradient if it fails to load) ───
+const IMG = {
+  meal: "photo-1490645935967-10de6ba17061",
+  salad: "photo-1546069901-ba9599a7e63c",
+  gym: "photo-1534438327276-14e5300c3a48",
+  workout: "photo-1571019613454-1cb2f99b2d8b",
+  run: "photo-1476480862126-209bfaa8edc8",
+};
+const photoUrl = (id, w = 900) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=70`;
+
+function Photo({ id, h = 140, children, style }) {
+  const [bad, setBad] = useState(false);
+  return (
+    <div style={{ position: "relative", height: h, borderRadius: 16, overflow: "hidden", background: "linear-gradient(135deg,#3a1d00,#1a0e00)", ...style }}>
+      {!bad && <img src={photoUrl(id)} alt="" loading="lazy" onError={() => setBad(true)} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />}
+      <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg,rgba(15,9,0,0.1),rgba(15,9,0,0.88))" }} />
+      <div style={{ position: "relative", height: "100%", display: "flex", flexDirection: "column", justifyContent: "flex-end", padding: 16, textAlign: "left" }}>{children}</div>
+    </div>
+  );
+}
+
+function Banner({ id, title, sub, h = 110 }) {
+  return (
+    <Photo id={id} h={h}>
+      <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: 19, lineHeight: 1.15 }}>{title}</div>
+      {sub && <div style={{ fontSize: 12, color: "var(--muted)", marginTop: 3 }}>{sub}</div>}
+    </Photo>
+  );
+}
+
+function Gallery() {
+  const items = [[IMG.meal, "Eat", "Track every meal & macro"], [IMG.gym, "Train", "Plans for your level & gear"], [IMG.run, "Progress", "Streaks, XP & badges"]];
+  return (
+    <div style={{ maxWidth: 940, margin: "0 auto", padding: "10px 20px 30px", display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(250px,1fr))", gap: 14 }}>
+      {items.map(([id, t, s]) => (
+        <Photo key={t} id={id} h={200}>
+          <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: 22 }}>{t}</div>
+          <div style={{ fontSize: 13, color: "var(--muted)" }}>{s}</div>
+        </Photo>
+      ))}
+    </div>
+  );
+}
+
+const TIPS = [
+  ["Protein first", "Build each meal around a protein source. It keeps you full and protects muscle while cutting.", IMG.meal],
+  ["Hydrate early", "Drink a glass of water when you wake up. Many people mistake thirst for hunger.", IMG.run],
+  ["Lift with intent", "Add a rep or a little weight each week. Small progressive overload beats random hard days.", IMG.gym],
+  ["Eat the colours", "Different coloured vegetables bring different micronutrients. Aim for 3 colours per plate.", IMG.salad],
+  ["Sleep is training", "Muscle repair and appetite control both depend on 7–9 hours of sleep.", IMG.workout],
+  ["Fibre for fullness", "Beans, oats and veg slow digestion and make a calorie target far easier to hit.", IMG.salad],
+  ["Consistency wins", "A good-enough day you actually log beats a perfect day you skip.", IMG.run],
+];
+function DailyTip() {
+  const [title, text, id] = TIPS[Math.floor(Date.now() / 86400000) % TIPS.length];
+  return (
+    <Photo id={id} h={150}>
+      <div style={{ fontSize: 11, fontFamily: "Outfit", fontWeight: 700, color: "var(--yellow)", letterSpacing: "0.12em" }}>💡 TIP OF THE DAY</div>
+      <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: 18, margin: "3px 0" }}>{title}</div>
+      <div style={{ fontSize: 12, color: "#e8d5c0", lineHeight: 1.55 }}>{text}</div>
+    </Photo>
   );
 }
 
@@ -1193,7 +1414,7 @@ function Tracker({ user, onLogout, onDelete, onAbout }) {
   const waterTarget = meta ? +(meta.weightKg * 0.033).toFixed(1) : 2.5;
 
   const streak = useCallback(() => {
-    const days = new Set([...weightLog, ...foodLog, ...waterLog].map((r) => r.date));
+    const days = new Set([...weightLog, ...foodLog.filter((r) => r.items.length), ...waterLog].map((r) => r.date));
     const d = new Date();
     if (!days.has(ymd(d))) d.setDate(d.getDate() - 1); // today not logged yet: don't break the streak
     let s = 0;
@@ -1201,8 +1422,12 @@ function Tracker({ user, onLogout, onDelete, onAbout }) {
     return s;
   }, [weightLog, foodLog, waterLog])();
 
+  const rewardData = { meta, items: todayFoods.length, cals: todayNutrients.calories, protein: todayNutrients.protein, water: todayWater, waterTarget, weight: todayW };
+  const rewards = useRewards(rewardData, streak);
+
   const weekAvg = useCallback(() => {
-    const recent = foodLog.slice(-7).filter((d) => d.items.length);
+    const cutoff = ymd(new Date(Date.now() - 6 * 86400000));
+    const recent = foodLog.filter((d) => d.date >= cutoff && d.items.length);
     if (!recent.length) return null;
     const keys = ["calories", "protein", "carbs", "fat", "fiber", "sodium"];
     const sum = Object.fromEntries(keys.map((k) => [k, 0]));
@@ -1270,8 +1495,8 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
 
   const calPct = meta ? Math.min(100, Math.round((todayNutrients.calories / meta.cals) * 100)) : 0;
   const waterPct = Math.min(100, Math.round((todayWater / waterTarget) * 100));
-  const calChartData = foodLog.map((r) => ({ date: r.date, v: r.items.reduce((s, i) => s + (i.calories || 0), 0) }));
-  const proteinChartData = foodLog.map((r) => ({ date: r.date, v: r.items.reduce((s, i) => s + (i.protein || 0), 0) }));
+  const calChartData = foodLog.filter((r) => r.items.length).map((r) => ({ date: r.date, v: r.items.reduce((s, i) => s + (i.calories || 0), 0) }));
+  const proteinChartData = foodLog.filter((r) => r.items.length).map((r) => ({ date: r.date, v: r.items.reduce((s, i) => s + (i.protein || 0), 0) }));
   const weightChartData = weightLog.map((r) => ({ date: r.date, v: r.v }));
 
   const navItems = [
@@ -1281,6 +1506,7 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
     { v: "coach", l: "AI Coach", icon: "🤖" },
     { v: "meals", l: "Meals", icon: "🍽️" },
     { v: "workout", l: "Workout", icon: "💪" },
+    { v: "rewards", l: "Rewards", icon: "🏆" },
   ];
 
   return (
@@ -1289,11 +1515,12 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
       <div style={{ background: "rgba(15,9,0,0.92)", borderBottom: "1px solid var(--border)", padding: "12px 18px", display: "flex", justifyContent: "space-between", alignItems: "center", position: "sticky", top: 0, zIndex: 100, backdropFilter: "blur(20px)" }}>
         <Logo size={16} />
         <div style={{ display: "flex", gap: 8, alignItems: "center", position: "relative" }}>
+          <div style={{ background: "var(--gdim)", border: "1px solid var(--gglow)", borderRadius: 100, padding: "5px 12px", fontFamily: "JetBrains Mono", fontWeight: 700, fontSize: 13, color: "var(--yellow)" }}>Lv {rewards.level}</div>
           <div style={{ background: "var(--gdim)", border: "1px solid var(--gglow)", borderRadius: 100, padding: "5px 12px", display: "flex", alignItems: "center", gap: 6 }}>
             <span>🔥</span>
             <span style={{ fontFamily: "JetBrains Mono", fontWeight: 700, color: "var(--green)", fontSize: 14 }}>{streak}</span>
           </div>
-          <button onClick={() => setMenu((m) => !m)} title="Account" style={{ width: 36, height: 36, borderRadius: "50%", border: "1.5px solid var(--gglow)", background: "linear-gradient(135deg,var(--green),var(--blue))", color: "#fff", fontFamily: "Syne", fontWeight: 800, fontSize: 15, cursor: "pointer" }}>
+          <button onClick={() => setMenu((m) => !m)} title="Account" style={{ width: 36, height: 36, borderRadius: "50%", border: "1.5px solid var(--gglow)", background: "linear-gradient(135deg,var(--green),var(--blue))", color: "#fff", fontFamily: "Outfit", fontWeight: 800, fontSize: 15, cursor: "pointer" }}>
             {firstName.charAt(0).toUpperCase()}
           </button>
           {menu && (
@@ -1323,7 +1550,7 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
             <div style={{ background: "linear-gradient(135deg,#231100,#120a00)", border: "1.5px solid var(--border)", borderRadius: 22, padding: "22px 20px", position: "relative", overflow: "hidden" }}>
               <div style={{ position: "absolute", top: -40, right: -40, width: 170, height: 170, borderRadius: "50%", background: "var(--gdim)", filter: "blur(40px)" }} />
               <div style={{ fontSize: 13, color: "var(--muted)", marginBottom: 4 }}>{new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}</div>
-              <div className="grad-text" style={{ fontFamily: "Syne", fontWeight: 800, fontSize: 24, marginBottom: 4 }}>{greeting()}, {firstName}</div>
+              <div className="grad-text" style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: 24, marginBottom: 4 }}>{greeting()}, {firstName}</div>
               <div style={{ fontSize: 14, color: "var(--muted)", marginBottom: 18 }}>
                 {streak === 0 ? "Log something today to start your streak 🚀" : `Day ${streak} — ${streak < 3 ? "keep going! 💪" : streak < 7 ? "you're on a roll! 🔥" : "you're unstoppable! 👑"}`}
               </div>
@@ -1337,7 +1564,7 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
 
             <div className="card">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                <span style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--green)" }}>Today's Nutrition</span>
+                <span style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--green)" }}>Today's Nutrition</span>
                 {todayNutrients.calories > 0 && <DonutChart protein={todayNutrients.protein} carbs={todayNutrients.carbs} fat={todayNutrients.fat} size={60} />}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -1349,6 +1576,8 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
                 <MacroBar label="Sodium" current={todayNutrients.sodium} target={meta?.sodium || 2300} color="var(--pink)" unit=" mg" />
               </div>
             </div>
+
+            <DailyTip />
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
               {[{ l: "Weight", v: todayW ? `${todayW}` : "—", u: profile.weightUnit, c: "var(--green)" }, { l: "BMI", v: meta?.bmi, u: meta?.bmiCat, c: meta?.bmiColor }, { l: "Sugar", v: todayNutrients.sugar, u: `/ ${meta?.sugar || 50}g target`, c: todayNutrients.sugar > (meta?.sugar || 50) ? "var(--orange)" : "var(--yellow)" }].map((s) => (
@@ -1362,13 +1591,13 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
 
             {weekAvg && (
               <div className="card">
-                <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>⚠️ Nutrition Flags (7-day avg)</div>
+                <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>⚠️ Nutrition Flags (7-day avg)</div>
                 <NutrientFlags weekAvg={weekAvg} targets={meta} />
               </div>
             )}
 
             <div className="card">
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--green)", marginBottom: 12 }}>📈 Weight History</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--green)", marginBottom: 12 }}>📈 Weight History</div>
               <LineChart data={weightChartData} color="var(--green)" height={85} label="w" />
             </div>
 
@@ -1390,13 +1619,13 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
         {page === "log" && (
           <div className="fade-in" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div className="card">
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--green)", marginBottom: 14 }}>🔍 Add Food</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--green)", marginBottom: 14 }}>🔍 Add Food</div>
               <FoodSearch onAdd={addFood} />
             </div>
 
             <div className="card">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-                <span style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--blue)" }}>Today's Food Log</span>
+                <span style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--blue)" }}>Today's Food Log</span>
                 <span style={{ fontFamily: "JetBrains Mono", fontSize: 13, color: "var(--green)" }}>{todayNutrients.calories} kcal</span>
               </div>
               {todayFoods.length === 0 ? (
@@ -1442,7 +1671,7 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
             </div>
 
             <div className="card">
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--green)", marginBottom: 12 }}>⚖️ Log Weight</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--green)", marginBottom: 12 }}>⚖️ Log Weight</div>
               <div style={{ display: "flex", gap: 10 }}>
                 <input className="inp" type="number" step="0.1" placeholder={`Weight in ${profile.weightUnit}`} value={weightInput} onChange={(e) => setWeightInput(e.target.value)} onKeyDown={(e) => e.key === "Enter" && addWeight()} />
                 <button className="btn btn-sm" onClick={addWeight}>Log</button>
@@ -1451,7 +1680,7 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
             </div>
 
             <div className="card">
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--blue)", marginBottom: 12 }}>💧 Log Water</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--blue)", marginBottom: 12 }}>💧 Log Water</div>
               <div style={{ display: "flex", gap: 8, marginBottom: 10, flexWrap: "wrap" }}>
                 {[0.25, 0.5, 0.75, 1].map((v) => <button key={v} className="btn-ghost" style={{ flex: "1 1 auto", fontSize: 13 }} onClick={() => addWater(v)}>+{v}L</button>)}
               </div>
@@ -1468,7 +1697,7 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
         {page === "nutrients" && (
           <div className="fade-in" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
             <div className="card">
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>📊 7-Day Nutrient Averages</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>📊 7-Day Nutrient Averages</div>
               {!weekAvg ? <div style={{ color: "var(--muted)", fontSize: 13 }}>Log food for at least 1 day to see averages.</div> : (
                 <div style={{ display: "flex", flexDirection: "column", gap: 11 }}>
                   <MacroBar label="Calories" current={weekAvg.calories} target={meta?.cals || 2000} color="var(--green)" unit=" kcal" />
@@ -1481,19 +1710,19 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
               )}
             </div>
             <div className="card">
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--orange)", marginBottom: 14 }}>🚦 Nutrient Intelligence</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--orange)", marginBottom: 14 }}>🚦 Nutrient Intelligence</div>
               {weekAvg ? <NutrientFlags weekAvg={weekAvg} targets={meta} /> : <div style={{ color: "var(--muted)", fontSize: 13 }}>Log food for a few days to get personalized flags.</div>}
             </div>
             <div className="card">
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--green)", marginBottom: 12 }}>📈 Calorie Trend</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--green)", marginBottom: 12 }}>📈 Calorie Trend</div>
               <BarChart data={calChartData} color="var(--green)" target={meta?.cals} height={90} />
             </div>
             <div className="card">
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 12 }}>🥩 Protein Trend</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 12 }}>🥩 Protein Trend</div>
               <LineChart data={proteinChartData} color="var(--yellow)" height={85} label="p" />
             </div>
             <div className="card">
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--blue)", marginBottom: 14 }}>🎯 Your Daily Targets</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--blue)", marginBottom: 14 }}>🎯 Your Daily Targets</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 {[["Calories", `${meta?.cals} kcal`, "var(--green)"], ["Protein", `${meta?.protein}g`, "var(--yellow)"], ["Carbohydrates", `${meta?.carbs}g`, "var(--blue)"], ["Fat", `${meta?.fat}g`, "var(--orange)"], ["Fiber", `${meta?.fiber}g`, "var(--purple)"], ["Sugar", `<${meta?.sugar}g`, "var(--pink)"], ["Sodium", `<${meta?.sodium}mg`, "var(--red)"], ["Water", `${waterTarget}L`, "var(--blue)"]].map(([l, v, c]) => (
                   <div key={l} style={{ background: "var(--s1)", borderRadius: 11, padding: "11px 13px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -1509,12 +1738,13 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
         {/* ═══ AI COACH ═══ */}
         {page === "coach" && (
           <div className="fade-in" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <Banner id={IMG.workout} title="Your AI coach" sub="Advice from your real numbers" />
             <div className="card" style={{ border: "1.5px solid rgba(255,107,0,0.22)", position: "relative", overflow: "hidden" }}>
               <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: "linear-gradient(90deg,transparent,var(--green),transparent)" }} />
               <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 18 }}>
                 <div style={{ width: 42, height: 42, borderRadius: 12, background: "var(--gdim)", border: "1.5px solid var(--gglow)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20 }}>🤖</div>
                 <div>
-                  <div style={{ fontFamily: "Syne", fontWeight: 800, fontSize: 16 }}>AI Nutrition Coach</div>
+                  <div style={{ fontFamily: "Outfit", fontWeight: 800, fontSize: 16 }}>AI Nutrition Coach</div>
                   <div style={{ fontSize: 12, color: "var(--muted)" }}>Reads your real numbers, tells you what to fix</div>
                 </div>
               </div>
@@ -1548,7 +1778,7 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
             {(coachOut || coachLoading) && <button className="btn-ghost" style={{ width: "100%" }} onClick={fetchCoach} disabled={coachLoading}>🔄 Refresh Analysis</button>}
 
             <div className="card">
-              <div style={{ fontFamily: "Syne", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>📋 Your Data Summary</div>
+              <div style={{ fontFamily: "Outfit", fontWeight: 700, fontSize: 14, color: "var(--yellow)", marginBottom: 14 }}>📋 Your Data Summary</div>
               {[
                 ["Current streak", `${streak} days`, "var(--yellow)"],
                 ["Days food logged", foodLog.length, "var(--green)"],
@@ -1568,8 +1798,10 @@ Respond with EXACTLY these 4 headers and give specific, actionable advice under 
 
         {page === "meals" && <MealPlanGenerator profile={profile} meta={meta} />}
         {page === "workout" && <WorkoutRecommender profile={profile} meta={meta} />}
+        {page === "rewards" && <RewardsPage rewards={rewards} d={rewardData} />}
       </div>
 
+      <RewardToast text={rewards.toast} onClose={rewards.dismiss} />
       {/* Bottom nav */}
       <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, background: "rgba(15,9,0,0.96)", borderTop: "1px solid var(--border)", display: "flex", backdropFilter: "blur(20px)", zIndex: 200, paddingBottom: "env(safe-area-inset-bottom,0px)" }}>
         {navItems.map((n) => (
@@ -1593,9 +1825,9 @@ function Setup({ name, initial, onDone, onCancel }) {
         <div style={{ position: "absolute", inset: 0, opacity: 0.08, backgroundImage: "radial-gradient(circle at 50% 60%,var(--green) 0%,transparent 70%)" }} />
         <div style={{ display: "inline-flex", alignItems: "center", gap: 8, marginBottom: 18, background: "var(--gdim)", border: "1px solid var(--gglow)", borderRadius: 100, padding: "6px 18px" }}>
           <div style={{ width: 7, height: 7, borderRadius: "50%", background: "var(--green)", animation: "pulse 2s infinite" }} />
-          <span style={{ color: "var(--green)", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", fontFamily: "Syne" }}>{initial ? "EDIT PROFILE" : "ONE LAST STEP"}</span>
+          <span style={{ color: "var(--green)", fontSize: 12, fontWeight: 700, letterSpacing: "0.1em", fontFamily: "Outfit" }}>{initial ? "EDIT PROFILE" : "ONE LAST STEP"}</span>
         </div>
-        <h1 className="grad-text" style={{ fontFamily: "Syne", fontWeight: 900, fontSize: "clamp(28px,7vw,44px)", lineHeight: 1.05, marginBottom: 10 }}>
+        <h1 className="grad-text" style={{ fontFamily: "Outfit", fontWeight: 900, fontSize: "clamp(28px,7vw,44px)", lineHeight: 1.05, marginBottom: 10 }}>
           {initial ? "Update your targets" : `Welcome, ${name}!`}<br />{initial ? "" : "Let's set your goals"}
         </h1>
         <p style={{ color: "var(--muted)", fontSize: 15, maxWidth: 400, margin: "0 auto", lineHeight: 1.7 }}>We use these numbers to calculate your daily calories, macros and water target.</p>
@@ -1645,7 +1877,7 @@ function Setup({ name, initial, onDone, onCancel }) {
 function Sec({ label, children }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <div style={{ fontSize: 11, fontFamily: "Syne", fontWeight: 700, color: "var(--green)", textTransform: "uppercase", letterSpacing: "0.1em" }}>{label}</div>
+      <div style={{ fontSize: 11, fontFamily: "Outfit", fontWeight: 700, color: "var(--green)", textTransform: "uppercase", letterSpacing: "0.1em" }}>{label}</div>
       {children}
     </div>
   );
